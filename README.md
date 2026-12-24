@@ -59,14 +59,19 @@ fn main() {
 }
 ```
 
-A single `syn::Variant` can be turned into `enums::EnumUnitVariant`,
+A single `syn::Variant`, taken by value, can be turned into `EnumUnitVariant`,
 `EnumVariantWithNamedFields`, `EnumVariantWithUnnamedFields` or
-`EnumVariantWithUnitFields` (which keeps only each field's attributes). Each has
+`EnumVariantWithUnitFields` (which keeps only each field's attributes), all in
+`look_inside::enums`, with `new`. These `new` functions do not check the variant's
+shape; `EnumVariantWithNamedFields::new` panics on unnamed fields. Each type has
 `identifier` and `attributes`; all but the unit variant have `fields`.
 
 A field is a `fields::NamedField` (`identifier`, `field_type`, `visibility`,
 `attributes`), `fields::UnnamedField` (the same without `identifier`) or
 `fields::UnitField` (`attributes` only).
+
+`fields` and `attributes` are `Vec`s, and every `identifier` and `ident` is a
+`syn::Ident`.
 
 `Attribute`, `Field`, `Generics`, `Ident`, `Type`, `Variant` and `Visibility` are
 re-exported from `syn`.

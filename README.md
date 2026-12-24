@@ -63,7 +63,9 @@ A single `syn::Variant`, taken by value, can be turned into `EnumUnitVariant`,
 `EnumVariantWithNamedFields`, `EnumVariantWithUnnamedFields` or
 `EnumVariantWithUnitFields` (which keeps only each field's attributes), all in
 `look_inside::enums`, with `new`. These `new` functions do not check the variant's
-shape; `EnumVariantWithNamedFields::new` panics on unnamed fields. Each type has
+shape; `EnumVariantWithNamedFields::new` panics on unnamed fields. The `fields` of the
+named, unnamed and unit variant types are `fields::NamedField`, `UnnamedField` and
+`UnitField`. Each type has
 `identifier` and `attributes`; all but the unit variant have `fields`.
 
 A field is a `fields::NamedField` (`identifier`, `field_type`, `visibility`,

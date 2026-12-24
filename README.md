@@ -66,7 +66,7 @@ A single `syn::Variant`, taken by value, can be turned into `EnumUnitVariant`,
 shape; `EnumVariantWithNamedFields::new` panics on unnamed fields. The `fields` of the
 named, unnamed and unit variant types are `fields::NamedField`, `UnnamedField` and
 `UnitField`. Each type has
-`identifier` and `attributes`; all but the unit variant have `fields`.
+`identifier` and `attributes`; all but `EnumUnitVariant` have `fields`.
 
 A field is a `fields::NamedField` (`identifier`, `field_type`, `visibility`,
 `attributes`), `fields::UnnamedField` (the same without `identifier`) or

@@ -32,5 +32,6 @@ One hand break at a time (not cargo-mutants): did the named test fail?
 | `a_variant_new_does_not_check_the_shape` | yes | variant new checks the shape |
 | `a_named_variant_new_panics_on_unnamed_fields` | yes | unnamed field gets a made-up name |
 
-The two doctests that the derive fails on an enum and on a union: no. The derive comes from
-crates.io, so it cannot be broken from here.
+The two doctests that the derive fails on an enum and on a union: yes. Break: a scratch copy of
+the published `look_inside_derive` 0.1.0 whose derive emits nothing, patched into a scratch clone
+(never committed); both doctests failed.

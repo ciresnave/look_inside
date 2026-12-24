@@ -7,4 +7,4 @@ Each reader is a new agent given only `README.md`, 2026-12-24.
 | 1 | Sonnet | guesses not counted; fixed |
 | 2 | Sonnet | 4; fixed |
 | 3 | Sonnet | 1; fixed |
-| 4 (narrow) | Haiku | fixes answered; 1 ambiguous phrase, fixed, not re-read |
+| narrow check (not a clean trial) | Haiku | fixes answered; 1 ambiguous phrase, fixed, not re-read |

@@ -70,11 +70,11 @@ A field is a `fields::NamedField` (`identifier`, `field_type`, `visibility`,
 `attributes`), `fields::UnnamedField` (the same without `identifier`) or
 `fields::UnitField` (`attributes` only).
 
-`fields` and `attributes` are `Vec`s, and every `identifier` and `ident` is a
+`fields`, `variants` and `attributes` are `Vec`s, and every `identifier` and `ident` is a
 `syn::Ident`.
 
 `Attribute`, `Field`, `Generics`, `Ident`, `Type`, `Variant` and `Visibility` are
-re-exported from `syn`.
+re-exported from `syn` at the crate root, as in `use look_inside::Variant;`.
 
 ## License
 

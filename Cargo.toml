@@ -6,6 +6,7 @@
     homepage      = "https://docs.rs/look_inside"
     license       = "MIT"
     name          = "look_inside"
+    rust-version  = "1.71"
     readme        = "README.md"
     repository    = "https://github.com/CireSnave/look_inside"
     version       = "0.2.1"
@@ -14,4 +15,4 @@
 
 [dependencies]
     look_inside_derive = "0.1.0"
-    syn                = "2.0.46"
+    syn                = "3.0.10"

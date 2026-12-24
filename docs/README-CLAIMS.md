@@ -5,3 +5,32 @@ Audit of 2026-12-24: each run-time sentence in `README.md` needs a test that fai
 - Claims audited: 17; 6 had no test.
 - Sentences removed or folded away as unpinnable: 1.
 - Claims now: 16; tested 16; untested 0.
+
+## Known-bad check of the new tests
+
+One hand break at a time (not cargo-mutants): did the named test fail?
+
+| Test | Failed | Break |
+| --- | --- | --- |
+| `the_panic_message_holds_the_syntax_tree` | yes | derive not re-exported |
+| `named_struct_keeps_every_part` | yes | field copy or panic removed, src/fields/mod.rs:77 |
+| `unnamed_struct_keeps_every_part` | yes | field copy or panic removed, src/fields/mod.rs:47 |
+| `unit_struct_keeps_every_part` | yes | field copy or panic removed, src/structs/mod.rs:113 |
+| `enum_keeps_every_part` | yes | field copy or panic removed, src/enums/mod.rs:38 |
+| `variant_structures_keep_every_part` | yes | field copy or panic removed, src/enums/mod.rs:62 |
+| `union_keeps_every_part` | yes | field copy or panic removed, src/unions/mod.rs:33 |
+| `enum_rejects_a_struct` | yes | Enum::new accepts a struct |
+| `named_struct_rejects_an_enum` | yes | field copy or panic removed, src/structs/mod.rs:33 |
+| `named_struct_rejects_a_tuple_struct` | yes | field copy or panic removed, src/structs/mod.rs:30 |
+| `unnamed_struct_rejects_an_enum` | yes | field copy or panic removed, src/structs/mod.rs:78 |
+| `unnamed_struct_rejects_named_fields` | yes | field copy or panic removed, src/structs/mod.rs:73 |
+| `union_rejects_a_struct` | yes | field copy or panic removed, src/unions/mod.rs:30 |
+| `named_field_rejects_a_tuple_field` | yes | unnamed field gets a made-up name |
+| `unit_struct_rejects_named_fields` | yes | field copy or panic removed, src/structs/mod.rs:110 |
+| `unit_struct_rejects_an_enum` | yes | field copy or panic removed, src/structs/mod.rs:110 |
+| `braces_are_named_fields_and_parentheses_unnamed_fields` | yes | empty braces rejected |
+| `a_variant_new_does_not_check_the_shape` | yes | variant new checks the shape |
+| `a_named_variant_new_panics_on_unnamed_fields` | yes | unnamed field gets a made-up name |
+
+The two doctests that the derive fails on an enum and on a union: no. The derive comes from
+crates.io, so it cannot be broken from here.

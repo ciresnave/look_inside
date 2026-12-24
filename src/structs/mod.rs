@@ -105,6 +105,10 @@ impl UnitStruct {
     /// # Panics
     /// Panics if the input is not a unit struct
     pub fn new(input: syn::DeriveInput) -> Self {
+        if !matches!(&input.data, syn::Data::Struct(data) if matches!(data.fields, syn::Fields::Unit))
+        {
+            panic!("Only unit structs may be parsed into UnitStruct");
+        }
         Self {
             attributes: input.attrs,
             visibility: input.vis,

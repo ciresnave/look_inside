@@ -1,34 +1,23 @@
 # look_inside
 
-This crate provides the `LookInside` custom derive macro that allows
-introspecting the fields of structs and enums at compile time.
+See how [`syn`](https://docs.rs/syn) parses your types, and read their parts in your own
+macros.
 
-It also provides modules for working with different types:
+```toml
+[dependencies]
+look_inside = "0.3"
+syn = "3"
+```
 
-- `enums` - Provides functionality for enum types.
-- `fields` - Provides functionality for struct fields.
-- `structs` - Provides functionality for struct types.
-- `unions` - Provides functionality for union types.
+## Show the syntax tree
 
-The `LookInside` macro generates an implementation of the `LookInside`
-trait which exposes the fields and variants in a structured way at
-compile time. This allows iterating and matching on fields and variants
-in macros.
+Add `#[derive(LookInside)]` to a struct, enum or union. **The build then fails on
+purpose**, with a panic message that contains the `syn::DeriveInput` of the type. Remove
+the derive once you have read it.
 
-Key items exported:
+```rust,compile_fail
+use look_inside::LookInside;
 
-- `LookInside` - The custom derive macro.
-- `Ident`, `Type`, etc. - Re-exports of useful types from Syn.
-This crate provides a convenient way to introspect struct and enum fields at
-compile time using the `LookInside` custom derive macro.
-
-To use it to view the structure of your structs, enums, and unions, add
-`#[derive(LookInside)]` to your struct or enum definition. This will
-stop the build with a panic message showing how `syn` sees the type.
-
-For example:
-
-``` Rust
 #[derive(LookInside)]
 struct MyStruct {
     field1: u32,
@@ -36,16 +25,52 @@ struct MyStruct {
 }
 ```
 
-Alternatively, this crate also contains the code to take a DeriveInput from the
-syn crate and return structured representations of your types for use in your code.
+The derive does not implement any trait.
 
-Here is an example:
+## Read a type's parts
 
-``` Rust
+Each structure below is built from a `syn::DeriveInput` with `new`:
+
+| Structure | Input | Name field |
+| --- | --- | --- |
+| `structs::StructWithNamedFields` | `struct S { a: u8 }` | `ident` |
+| `structs::StructWithUnnamedFields` | `struct S(u8);` | `ident` |
+| `structs::UnitStruct` | `struct S;` | `ident` |
+| `enums::Enum` | `enum E { A }` | `ident` |
+| `unions::Union` | `union U { a: u8 }` | `identifier` |
+
+`new` takes the input by value and **panics** if it is a different kind of type, so match
+on `input.data` (`syn::Data`, and `syn::Fields` for a struct) first. `struct S {}` has named
+fields and `struct S();` unnamed ones. (The name field really is called `identifier` on
+`Union` and `ident` on the others.) The `fields` of `StructWithNamedFields` and `Union` are
+`fields::NamedField`; those of `StructWithUnnamedFields` are `fields::UnnamedField`. All five have `attributes`,
+`visibility` and `generics`. The structs and the union have `fields` (except
+`UnitStruct`), and `Enum` has `variants`, a list of `syn::Variant`.
+
+```rust
 use look_inside::structs::StructWithNamedFields;
 
-let input: syn::DeriveInput = syn::parse_str("struct MyStruct { field1: u32, field2: String }").unwrap();
-for field in StructWithNamedFields::new(input).fields {
-    println!("{}", field.identifier);
+fn main() {
+    let input: syn::DeriveInput =
+        syn::parse_str("struct MyStruct { field1: u32, field2: String }").unwrap();
+    for field in StructWithNamedFields::new(input).fields {
+        println!("{}", field.identifier);
+    }
 }
 ```
+
+A single `syn::Variant` can be turned into `enums::EnumUnitVariant`,
+`EnumVariantWithNamedFields`, `EnumVariantWithUnnamedFields` or
+`EnumVariantWithUnitFields` (which keeps only each field's attributes). Each has
+`identifier` and `attributes`; all but the unit variant have `fields`.
+
+A field is a `fields::NamedField` (`identifier`, `field_type`, `visibility`,
+`attributes`), `fields::UnnamedField` (the same without `identifier`) or
+`fields::UnitField` (`attributes` only).
+
+`Attribute`, `Field`, `Generics`, `Ident`, `Type`, `Variant` and `Visibility` are
+re-exported from `syn`.
+
+## License
+
+[MIT](LICENSE).

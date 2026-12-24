@@ -48,3 +48,25 @@ pub mod fields;
 pub mod structs;
 /// Provides functionality for union types.
 pub mod unions;
+
+/// The derive stops the build on an enum too.
+///
+/// ```compile_fail
+/// #[derive(look_inside::LookInside)]
+/// enum E {
+///     A,
+/// }
+/// ```
+#[cfg(doctest)]
+struct DeriveOnEnumFails;
+
+/// And on a union.
+///
+/// ```compile_fail
+/// #[derive(look_inside::LookInside)]
+/// union U {
+///     a: u8,
+/// }
+/// ```
+#[cfg(doctest)]
+struct DeriveOnUnionFails;

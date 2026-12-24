@@ -195,3 +195,27 @@ fn unit_struct_rejects_named_fields() {
 fn unit_struct_rejects_an_enum() {
     UnitStruct::new(an_enum());
 }
+
+#[test]
+fn braces_are_named_fields_and_parentheses_unnamed_fields() {
+    let braces = StructWithNamedFields::new(parse_quote!(
+        struct S {}
+    ));
+    assert!(braces.fields.is_empty());
+    let parentheses = StructWithUnnamedFields::new(parse_quote!(
+        struct S();
+    ));
+    assert!(parentheses.fields.is_empty());
+}
+
+#[test]
+fn a_variant_new_does_not_check_the_shape() {
+    let unit = EnumUnitVariant::new(parse_quote!(A(u8)));
+    assert_eq!(unit.identifier, "A");
+}
+
+#[test]
+#[should_panic(expected = "NamedField has no identifier!")]
+fn a_named_variant_new_panics_on_unnamed_fields() {
+    EnumVariantWithNamedFields::new(parse_quote!(A(u8)));
+}

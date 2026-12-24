@@ -24,8 +24,7 @@ compile time using the `LookInside` custom derive macro.
 
 To use it to view the structure of your structs, enums, and unions, add
 `#[derive(LookInside)]` to your struct or enum definition. This will
-generate an implementation of the `LookInside` trait for that type, which exposes
-its fields and variants in a structured way in a panic message.
+stop the build with a panic message showing how `syn` sees the type.
 
 For example:
 
@@ -40,19 +39,13 @@ struct MyStruct {
 Alternatively, this crate also contains the code to take a DeriveInput from the
 syn crate and return structured representations of your types for use in your code.
 
-Here's a simple example of how to print the fields of a struct:
+Here is an example:
 
 ``` Rust
-let my_struct = MyStruct { field1: 42, field2: "foo".to_string() };
+use look_inside::structs::StructWithNamedFields;
 
-// Access fields:
-let field1 = my_struct.look_inside().fields().field1;
-
-// Iterate fields:
-for field in my_struct.look_inside().fields() {
-    println!("{}", field.ident);
+let input: syn::DeriveInput = syn::parse_str("struct MyStruct { field1: u32, field2: String }").unwrap();
+for field in StructWithNamedFields::new(input).fields {
+    println!("{}", field.identifier);
 }
 ```
-
-This provides a convenient way to introspect and process structs, unions,
-and enums generically in macros and procedural macros.

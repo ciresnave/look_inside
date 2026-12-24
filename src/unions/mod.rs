@@ -27,7 +27,7 @@ impl Union {
                 fields.push(NamedField::new(field));
             }
         } else {
-            panic!("Only structs may be parsed into StructWithUnnamedFields");
+            panic!("Only unions may be parsed into Union");
         }
         Self {
             attributes: input.attrs,

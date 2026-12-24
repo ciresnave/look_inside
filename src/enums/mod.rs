@@ -30,7 +30,7 @@ impl Enum {
     pub fn new(input: syn::DeriveInput) -> Self {
         let variants;
         if let syn::Data::Enum(new_input) = input.data {
-            variants = Vec::from_iter(new_input.variants.into_iter());
+            variants = Vec::from_iter(new_input.variants);
         } else {
             panic!("Enum struct can only be used to parse enums!");
         }

@@ -25,8 +25,6 @@ struct MyStruct {
 }
 ```
 
-The derive does not implement any trait.
-
 ## Read a type's parts
 
 Each structure below is built from a `syn::DeriveInput` with `new`:

@@ -37,8 +37,8 @@ Each structure below is built from a `syn::DeriveInput` with `new`:
 | `enums::Enum` | `enum E { A }` | `ident` |
 | `unions::Union` | `union U { a: u8 }` | `identifier` |
 
-`new` takes the input by value and **panics** if it is a different kind of type, so match
-on `input.data` (`syn::Data`, and `syn::Fields` for a struct) first. `struct S {}` has named
+`new` takes the input by value and returns a `syn::Result`, an error if it is a different
+kind of type (`to_compile_error()` turns that into a compile error for your macro's user). `struct S {}` has named
 fields and `struct S();` unnamed ones. (The name field really is called `identifier` on
 `Union` and `ident` on the others.) The `fields` of `StructWithNamedFields` and `Union` are
 `fields::NamedField`; those of `StructWithUnnamedFields` are `fields::UnnamedField`. All five have `attributes`,
@@ -48,20 +48,22 @@ fields and `struct S();` unnamed ones. (The name field really is called `identif
 ```rust
 use look_inside::structs::StructWithNamedFields;
 
-fn main() {
+fn main() -> syn::Result<()> {
     let input: syn::DeriveInput =
         syn::parse_str("struct MyStruct { field1: u32, field2: String }").unwrap();
-    for field in StructWithNamedFields::new(input).fields {
+    for field in StructWithNamedFields::new(input)?.fields {
         println!("{}", field.identifier);
     }
+    Ok(())
 }
 ```
 
 A single `syn::Variant`, taken by value, can be turned into `EnumUnitVariant`,
 `EnumVariantWithNamedFields`, `EnumVariantWithUnnamedFields` or
 `EnumVariantWithUnitFields` (which keeps only each field's attributes), all in
-`look_inside::enums`, with `new`. These `new` functions do not check the variant's
-shape; `EnumVariantWithNamedFields::new` panics on unnamed fields. The `fields` of the
+`look_inside::enums`, with `new`. The first three return an error for
+a variant of another shape; `EnumVariantWithUnitFields::new` accepts any variant and cannot
+fail. The `fields` of the
 named, unnamed and unit variant types are `fields::NamedField`, `UnnamedField` and
 `UnitField`. Each type has
 `identifier` and `attributes`; all but `EnumUnitVariant` have `fields`.

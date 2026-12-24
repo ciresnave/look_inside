@@ -8,6 +8,9 @@ Audit of 2026-12-24: each run-time sentence in `README.md` needs a test that fai
 
 ## Known-bad check of the new tests
 
+The `new` functions now return errors instead of panicking. The `_rejects_` rows were broken
+while they still panicked; the two variant rows were broken after the change.
+
 One hand break at a time (not cargo-mutants): did the named test fail?
 
 | Test | Failed | Break |
@@ -29,8 +32,8 @@ One hand break at a time (not cargo-mutants): did the named test fail?
 | `unit_struct_rejects_named_fields` | yes | field copy or panic removed, src/structs/mod.rs:110 |
 | `unit_struct_rejects_an_enum` | yes | field copy or panic removed, src/structs/mod.rs:110 |
 | `braces_are_named_fields_and_parentheses_unnamed_fields` | yes | empty braces rejected |
-| `a_variant_new_does_not_check_the_shape` | yes | variant new checks the shape |
-| `a_named_variant_new_panics_on_unnamed_fields` | yes | unnamed field gets a made-up name |
+| `a_variant_new_checks_the_shape` | yes | unit variant check removed |
+| `a_named_variant_new_rejects_unnamed_fields` | yes | error text changed |
 
 The two doctests that the derive fails on an enum and on a union: yes. Break: a scratch copy of
 the published `look_inside_derive` 0.1.0 whose derive emits nothing, patched into a scratch clone

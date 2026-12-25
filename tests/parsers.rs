@@ -266,7 +266,9 @@ fn a_named_variant_new_rejects_unnamed_fields() {
         .err()
         .unwrap();
     assert!(
-        error.to_string().contains("Only variants with named fields"),
+        error
+            .to_string()
+            .contains("Only variants with named fields"),
         "{error}"
     );
 }

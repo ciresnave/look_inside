@@ -30,23 +30,10 @@
 //!
 //! `Ident`, `Type` and the other types in these structures are re-exported from `syn`.
 
-/// Compiles the README example that uses the library.
+/// Compiles and runs the README examples.
 #[cfg(doctest)]
-pub mod readme {
-    /// ```
-    /// use look_inside::structs::StructWithNamedFields;
-    ///
-    /// let input: syn::DeriveInput =
-    ///     syn::parse_str("struct MyStruct { field1: u32, field2: String }").unwrap();
-    /// let names: Vec<String> = StructWithNamedFields::new(input)
-    ///     .fields
-    ///     .iter()
-    ///     .map(|field| field.identifier.to_string())
-    ///     .collect();
-    /// assert_eq!(names, ["field1", "field2"]);
-    /// ```
-    pub struct Example;
-}
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
 
 /// Provides the `LookInside` custom derive macro.
 pub use look_inside_derive::LookInside;
@@ -61,3 +48,25 @@ pub mod fields;
 pub mod structs;
 /// Provides functionality for union types.
 pub mod unions;
+
+/// The derive stops the build on an enum too.
+///
+/// ```compile_fail
+/// #[derive(look_inside::LookInside)]
+/// enum E {
+///     A,
+/// }
+/// ```
+#[cfg(doctest)]
+struct DeriveOnEnumFails;
+
+/// And on a union.
+///
+/// ```compile_fail
+/// #[derive(look_inside::LookInside)]
+/// union U {
+///     a: u8,
+/// }
+/// ```
+#[cfg(doctest)]
+struct DeriveOnUnionFails;

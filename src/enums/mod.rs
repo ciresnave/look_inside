@@ -22,25 +22,28 @@ impl Enum {
     /// Creates a new `Enum` struct from a `syn::DeriveInput`.
     ///
     /// Parses the variants from the input data if it is an enum.
-    /// Panics if the input is not an enum.
+    ///
+    /// # Errors
+    /// Returns an error if the input is not an enum.
     ///
     /// # Arguments
     ///
     /// * `input` - The input to parse into an `Enum`.
-    pub fn new(input: syn::DeriveInput) -> Self {
-        let variants;
-        if let syn::Data::Enum(new_input) = input.data {
-            variants = Vec::from_iter(new_input.variants);
-        } else {
-            panic!("Enum struct can only be used to parse enums!");
-        }
-        Self {
+    pub fn new(input: syn::DeriveInput) -> syn::Result<Self> {
+        let syn::Data::Enum(data) = input.data else {
+            return Err(syn::Error::new_spanned(
+                &input.ident,
+                "Enum struct can only be used to parse enums!",
+            ));
+        };
+        let variants = Vec::from_iter(data.variants);
+        Ok(Self {
             attributes: input.attrs,
             visibility: input.vis,
             ident: input.ident,
             generics: input.generics,
             variants,
-        }
+        })
     }
 }
 
@@ -57,11 +60,20 @@ impl EnumUnitVariant {
     /// Creates a new `EnumUnitVariant` from the given `Variant`.
     ///
     /// Extracts the attributes and identifier from the variant.
-    pub fn new(variant: Variant) -> Self {
-        Self {
+    ///
+    /// # Errors
+    /// Returns an error if the variant has fields.
+    pub fn new(variant: Variant) -> syn::Result<Self> {
+        if !matches!(variant.fields, syn::Fields::Unit) {
+            return Err(syn::Error::new_spanned(
+                &variant,
+                "Only unit variants may be parsed into EnumUnitVariant",
+            ));
+        }
+        Ok(Self {
             attributes: variant.attrs,
             identifier: variant.ident,
-        }
+        })
     }
 }
 
@@ -85,16 +97,22 @@ impl EnumVariantWithUnnamedFields {
     /// Extracts the attributes, identifier, and unnamed fields from the variant.
     /// Initializes a new vector and populates it by iterating through the variant's
     /// fields and creating an `UnnamedField` for each one.
-    pub fn new(variant: Variant) -> Self {
-        let mut fields = Vec::new();
-        for field in variant.fields {
-            fields.push(UnnamedField::new(field))
-        }
-        Self {
+    ///
+    /// # Errors
+    /// Returns an error if the variant does not have unnamed fields.
+    pub fn new(variant: Variant) -> syn::Result<Self> {
+        let syn::Fields::Unnamed(fields) = variant.fields else {
+            return Err(syn::Error::new_spanned(
+                &variant.ident,
+                "Only variants with unnamed fields may be parsed into EnumVariantWithUnnamedFields",
+            ));
+        };
+        let fields = fields.unnamed.into_iter().map(UnnamedField::new).collect();
+        Ok(Self {
             attributes: variant.attrs,
             identifier: variant.ident,
             fields,
-        }
+        })
     }
 }
 
@@ -118,16 +136,26 @@ impl EnumVariantWithNamedFields {
     /// Extracts the attributes, identifier, and named fields from the variant.
     /// Initializes a new vector and populates it by iterating through the variant's
     /// fields and creating a `NamedField` for each one.
-    pub fn new(variant: Variant) -> Self {
-        let mut fields = Vec::new();
-        for field in variant.fields {
-            fields.push(NamedField::new(field))
-        }
-        Self {
+    ///
+    /// # Errors
+    /// Returns an error if the variant does not have named fields.
+    pub fn new(variant: Variant) -> syn::Result<Self> {
+        let syn::Fields::Named(fields) = variant.fields else {
+            return Err(syn::Error::new_spanned(
+                &variant.ident,
+                "Only variants with named fields may be parsed into EnumVariantWithNamedFields",
+            ));
+        };
+        let fields = fields
+            .named
+            .into_iter()
+            .map(NamedField::new)
+            .collect::<syn::Result<_>>()?;
+        Ok(Self {
             attributes: variant.attrs,
             identifier: variant.ident,
             fields,
-        }
+        })
     }
 }
 

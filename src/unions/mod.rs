@@ -18,23 +18,28 @@ impl Union {
     /// Creates a new Union from a DeriveInput.
     ///
     /// Parses the input, extracting fields if it is a union.
-    /// Panics if the input is not a union.
-    pub fn new(input: DeriveInput) -> Self {
-        let mut fields: Vec<NamedField> = Vec::new();
-        if let syn::Data::Union(new_input) = input.data {
-            let possibly_named_fields = new_input.fields;
-            for field in possibly_named_fields.named {
-                fields.push(NamedField::new(field));
-            }
-        } else {
-            panic!("Only unions may be parsed into Union");
-        }
-        Self {
+    ///
+    /// # Errors
+    /// Returns an error if the input is not a union.
+    pub fn new(input: DeriveInput) -> syn::Result<Self> {
+        let syn::Data::Union(data) = input.data else {
+            return Err(syn::Error::new_spanned(
+                &input.ident,
+                "Only unions may be parsed into Union",
+            ));
+        };
+        let fields = data
+            .fields
+            .named
+            .into_iter()
+            .map(NamedField::new)
+            .collect::<syn::Result<_>>()?;
+        Ok(Self {
             attributes: input.attrs,
             visibility: input.vis,
             identifier: input.ident,
             generics: input.generics,
             fields,
-        }
+        })
     }
 }

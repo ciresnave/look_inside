@@ -72,12 +72,21 @@ impl NamedField {
     /// # Arguments
     ///
     /// * `field` - The input syn::Field to construct the NamedField from.
-    pub fn new(field: Field) -> Self {
-        Self {
+    ///
+    /// # Errors
+    /// Returns an error if the field has no name.
+    pub fn new(field: Field) -> syn::Result<Self> {
+        let Some(identifier) = field.ident else {
+            return Err(syn::Error::new_spanned(
+                &field.ty,
+                "NamedField has no identifier!",
+            ));
+        };
+        Ok(Self {
             attributes: field.attrs,
             visibility: field.vis,
-            identifier: field.ident.expect("NamedField has no identifier!"),
+            identifier,
             field_type: field.ty,
-        }
+        })
     }
 }

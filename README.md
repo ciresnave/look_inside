@@ -1,34 +1,23 @@
 # look_inside
 
-This crate provides the `LookInside` custom derive macro that allows
-introspecting the fields of structs and enums at compile time.
+See how [`syn`](https://docs.rs/syn) parses your types, and read their parts in your own
+macros.
 
-It also provides modules for working with different types:
+```toml
+[dependencies]
+look_inside = "0.3"
+syn = "3"
+```
 
-- `enums` - Provides functionality for enum types.
-- `fields` - Provides functionality for struct fields.
-- `structs` - Provides functionality for struct types.
-- `unions` - Provides functionality for union types.
+## Show the syntax tree
 
-The `LookInside` macro generates an implementation of the `LookInside`
-trait which exposes the fields and variants in a structured way at
-compile time. This allows iterating and matching on fields and variants
-in macros.
+Add `#[derive(LookInside)]` to a struct, enum or union. **The build then fails on
+purpose**, with a panic message that contains the `syn::DeriveInput` of the type. Remove
+the derive once you have read it.
 
-Key items exported:
+```rust,compile_fail
+use look_inside::LookInside;
 
-- `LookInside` - The custom derive macro.
-- `Ident`, `Type`, etc. - Re-exports of useful types from Syn.
-This crate provides a convenient way to introspect struct and enum fields at
-compile time using the `LookInside` custom derive macro.
-
-To use it to view the structure of your structs, enums, and unions, add
-`#[derive(LookInside)]` to your struct or enum definition. This will
-stop the build with a panic message showing how `syn` sees the type.
-
-For example:
-
-``` Rust
 #[derive(LookInside)]
 struct MyStruct {
     field1: u32,
@@ -36,16 +25,59 @@ struct MyStruct {
 }
 ```
 
-Alternatively, this crate also contains the code to take a DeriveInput from the
-syn crate and return structured representations of your types for use in your code.
+## Read a type's parts
 
-Here is an example:
+Each structure below is built from a `syn::DeriveInput` with `new`:
 
-``` Rust
+| Structure | Input | Name field |
+| --- | --- | --- |
+| `structs::StructWithNamedFields` | `struct S { a: u8 }` | `ident` |
+| `structs::StructWithUnnamedFields` | `struct S(u8);` | `ident` |
+| `structs::UnitStruct` | `struct S;` | `ident` |
+| `enums::Enum` | `enum E { A }` | `ident` |
+| `unions::Union` | `union U { a: u8 }` | `identifier` |
+
+`new` takes the input by value and returns a `syn::Result`, an error if it is a different
+kind of type (`to_compile_error()` turns that into a compile error for your macro's user). `struct S {}` has named
+fields and `struct S();` unnamed ones. (The name field really is called `identifier` on
+`Union` and `ident` on the others.) The `fields` of `StructWithNamedFields` and `Union` are
+`fields::NamedField`; those of `StructWithUnnamedFields` are `fields::UnnamedField`. All five have `attributes`,
+`visibility` and `generics`. The structs and the union have `fields` (except
+`UnitStruct`), and `Enum` has `variants`, a list of `syn::Variant`.
+
+```rust
 use look_inside::structs::StructWithNamedFields;
 
-let input: syn::DeriveInput = syn::parse_str("struct MyStruct { field1: u32, field2: String }").unwrap();
-for field in StructWithNamedFields::new(input).fields {
-    println!("{}", field.identifier);
+fn main() -> syn::Result<()> {
+    let input: syn::DeriveInput =
+        syn::parse_str("struct MyStruct { field1: u32, field2: String }").unwrap();
+    for field in StructWithNamedFields::new(input)?.fields {
+        println!("{}", field.identifier);
+    }
+    Ok(())
 }
 ```
+
+A single `syn::Variant`, taken by value, can be turned into `EnumUnitVariant`,
+`EnumVariantWithNamedFields`, `EnumVariantWithUnnamedFields` or
+`EnumVariantWithUnitFields` (which keeps only each field's attributes), all in
+`look_inside::enums`, with `new`. The first three return an error for
+a variant of another shape; `EnumVariantWithUnitFields::new` accepts any variant and cannot
+fail. The `fields` of the
+named, unnamed and unit variant types are `fields::NamedField`, `UnnamedField` and
+`UnitField`. Each type has
+`identifier` and `attributes`; all but `EnumUnitVariant` have `fields`.
+
+A field is a `fields::NamedField` (`identifier`, `field_type`, `visibility`,
+`attributes`), `fields::UnnamedField` (the same without `identifier`) or
+`fields::UnitField` (`attributes` only).
+
+`fields`, `variants` and `attributes` are `Vec`s, and every `identifier` and `ident` is a
+`syn::Ident`.
+
+`Attribute`, `Field`, `Generics`, `Ident`, `Type`, `Variant` and `Visibility` are
+re-exported from `syn` at the crate root, as in `use look_inside::Variant;`.
+
+## License
+
+[MIT](LICENSE).

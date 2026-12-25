@@ -249,8 +249,17 @@ fn braces_are_named_fields_and_parentheses_unnamed_fields() {
 
 #[test]
 fn a_variant_new_checks_the_shape() {
-    assert!(EnumUnitVariant::new(parse_quote!(A(u8))).is_err());
-    assert!(EnumVariantWithUnnamedFields::new(parse_quote!(A)).is_err());
+    let unit = EnumUnitVariant::new(parse_quote!(A(u8))).err().unwrap();
+    assert!(unit.to_string().contains("Only unit variants"), "{unit}");
+    let unnamed = EnumVariantWithUnnamedFields::new(parse_quote!(A))
+        .err()
+        .unwrap();
+    assert!(
+        unnamed
+            .to_string()
+            .contains("Only variants with unnamed fields"),
+        "{unnamed}"
+    );
     assert!(EnumVariantWithUnnamedFields::new(parse_quote!(A { x: u8 })).is_err());
     assert!(EnumVariantWithNamedFields::new(parse_quote!(A)).is_err());
     // Attributes are all `EnumVariantWithUnitFields` needs, so any shape is accepted

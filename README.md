@@ -37,6 +37,8 @@ Each structure below is built from a `syn::DeriveInput` with `new`:
 | `enums::Enum` | `enum E { A }` | `ident` |
 | `unions::Union` | `union U { a: u8 }` | `identifier` |
 
+In a derive macro, the input is the `syn::DeriveInput` parsed from the macro's tokens.
+
 `new` takes the input by value and returns a `syn::Result`, an error if it is a different
 kind of type (`to_compile_error()` turns that into a compile error for your macro's user). `struct S {}` has named
 fields and `struct S();` unnamed ones. (The name field really is called `identifier` on

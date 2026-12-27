@@ -281,3 +281,16 @@ fn a_named_variant_new_rejects_unnamed_fields() {
         "{error}"
     );
 }
+
+#[test]
+fn a_field_type_prints_with_quote() {
+    let input: DeriveInput = syn::parse2(quote::quote!(
+        struct S {
+            a: Vec<u8>,
+        }
+    ))
+    .unwrap();
+    let parsed = StructWithNamedFields::new(input).unwrap();
+    let ty: &syn::Type = &parsed.fields[0].field_type;
+    assert_eq!(quote::quote!(#ty).to_string(), "Vec < u8 >");
+}

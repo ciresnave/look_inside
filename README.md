@@ -72,6 +72,9 @@ A field is a `fields::NamedField` (`identifier`, `field_type`, `visibility`,
 `attributes`), `fields::UnnamedField` (the same without `identifier`) or
 `fields::UnitField` (`attributes` only).
 
+`field_type` is a `syn::Type`, which has no `Display`; to print one, add `quote = "1"` to your
+dependencies and use `quote::quote!(#ty)`, where `ty` is a `&syn::Type`.
+
 `fields`, `variants` and `attributes` are `Vec`s, and every `identifier` and `ident` is a
 `syn::Ident`.
 
